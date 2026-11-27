@@ -1,0 +1,252 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SiteTrace – phone site survey</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef0ea;--sf:#fff;--tx:#17211d;--mu:#5d6a63;--ac:#0d6b4f;--on:#fff;--bd:#cfd6cf;--wr:#b45309;--cv:#fbfcf9;--ln:#17324d;--pt:#c2410c;--gr:#dfe5df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111815;--sf:#1a2420;--tx:#e6ede8;--mu:#93a39a;--ac:#3fbf93;--on:#06231a;--bd:#2d3a34;--wr:#f0a04b;--cv:#0f1512;--ln:#8fc1ee;--pt:#ff9a62;--gr:#243029;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111815;--sf:#1a2420;--tx:#e6ede8;--mu:#93a39a;--ac:#3fbf93;--on:#06231a;--bd:#2d3a34;--wr:#f0a04b;--cv:#0f1512;--ln:#8fc1ee;--pt:#ff9a62;--gr:#243029;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.35 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--sf);border-bottom:1px solid var(--bd)}
+header input{flex:1;min-width:0;font:600 16px inherit;font-family:inherit}
+main{flex:1;position:relative;overflow:hidden;min-height:0}
+.tab{position:absolute;inset:0;overflow:auto;display:none;padding:10px}
+.tab.on{display:block}#t-plan{padding:0}
+canvas{width:100%;height:100%;display:block;touch-action:none;background:var(--cv)}
+input,select,button{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:7px 8px;min-width:0}
+button{cursor:pointer}button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+button.sm{padding:4px 8px}
+.fl{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px}
+.fl button{width:42px;height:38px;padding:0;opacity:.94}
+#info{position:absolute;left:8px;right:60px;bottom:8px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px;display:none;font-size:13px}
+#rec{display:flex;gap:8px;padding:8px 10px;background:var(--sf);border-top:1px solid var(--bd);align-items:center}
+#rb{flex:1;height:54px;font-size:19px;border-radius:12px;position:relative;overflow:hidden}
+#bar{position:absolute;left:0;bottom:0;height:5px;background:var(--wr);width:0}
+#st{font-size:12px;color:var(--mu);padding:0 10px 4px;background:var(--sf);min-height:18px}
+nav{display:flex;background:var(--sf);border-top:1px solid var(--bd)}
+nav button{flex:1;border:0;border-radius:0;padding:11px 4px;background:none}nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px var(--ac)}
+table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:4px 5px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th{color:var(--mu);font-weight:600}
+td input{width:76px;padding:4px;text-align:right}td input.n{width:54px;text-align:left}
+.w{overflow-x:auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:2px}
+h3{margin:14px 0 4px;font-size:15px}.note{color:var(--mu);font-size:12.5px}.warn{border-left:3px solid var(--wr);padding:4px 8px;margin:8px 0;font-size:12.5px;background:var(--sf)}
+.good{color:var(--ac)}.bad{color:var(--wr)}
+#ov{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;z-index:9}#ov img{max-width:100%;max-height:78%;background:#fff}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 12px;border-radius:8px;display:none;z-index:10;font-size:13px}
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d6b4f"><link rel="apple-touch-icon" href="icons/icon-192.png"></head><body>
+<header><b style="color:var(--ac)">SiteTrace</b><input id="pn" aria-label="Project name"><select id="un" aria-label="Units"></select></header>
+<main>
+<section class="tab on" id="t-plan"><canvas id="cv"></canvas>
+<div class="fl"><button id="bf" title="Fit">⤢</button><button id="bu" title="Undo">↶</button><button id="br" title="Redo">↷</button><button id="bc" title="Close polygon">◇</button><button id="be" title="Export image">🖼</button></div>
+<div id="info"></div></section>
+<section class="tab" id="t-pts"><div class="w"><table id="tb"></table></div>
+<h3>Add point manually</h3>
+<div class="row"><label>X<input id="mx" type="number" step="any" style="width:90px"></label><label>Y<input id="my" type="number" step="any" style="width:90px"></label><button id="ma">Add X, Y</button></div>
+<div class="row"><label>Distance<input id="md" type="number" step="any" style="width:90px"></label><label>Bearing °<input id="mb" type="number" step="any" style="width:90px" value="0"></label><button id="mc">Add from reference</button></div>
+<p class="note">Distance and bearing are measured from the reference point (●). On a fixed axis, bearing is forced to 0°/90° and a negative distance goes the other way.</p></section>
+<section class="tab" id="t-trv"></section>
+<section class="tab" id="t-set"></section>
+</main>
+<div id="st"></div>
+<div id="rec"><button class="p" id="rb">● Record point<i id="bar"></i></button><button id="bl" style="height:54px">📍 Allow GPS</button></div>
+<nav><button data-t="plan" class="on">Plan</button><button data-t="pts">Points</button><button data-t="trv">Traverse</button><button data-t="set">Setup</button></nav>
+<div id="ov"><img id="oi" alt="Plan"><div class="note" style="color:#fff">Press and hold the image (or right-click) to save it.</div><button id="oc">Close</button></div><div id="toast"></div>
+<script>
+const U={mm:{f:.001,d:0},cm:{f:.01,d:1},m:{f:1,d:3},in:{f:.0254,d:1},ft:{f:.3048,d:2}};
+const $=i=>document.getElementById(i);
+const def=()=>({name:'Site 1',unit:'m',poleH:1.5,avgSec:10,rot:0,axis:'free',method:'bowditch',pts:[],closed:false,ref:null,adj:null,view:'raw',nid:1,origin:null,showD:true,showC:false,src:'gps',step:.7});
+let S=def(),und=[],red=[],sel=null,V={s:20,ox:0,oy:0},cw=300,ch=300,tilt=null,head=null;
+const K='sitetrace_projects',CK='sitetrace_cur';
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function save(){const a=lsGet(K)||{};a[S.name]=S;lsSet(K,a);lsSet(CK,S.name)}
+const fm=m=>(m/U[S.unit].f).toFixed(U[S.unit].d),pv=v=>parseFloat(v)*U[S.unit].f;
+const byId=id=>S.pts.find(p=>p.id===id);
+let ADJ=false;const co=p=>ADJ&&p.ax!=null?[p.ax,p.ay]:[p.x,p.y];
+const brg=(dx,dy)=>((Math.atan2(dx,dy)*180/Math.PI)+360)%360;
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function snap(){und.push(JSON.stringify(S));if(und.length>60)und.shift();red=[]}
+function restore(j){const o=JSON.parse(j);Object.assign(S,o);sel=null}
+function undo(){if(!und.length)return;red.push(JSON.stringify(S));restore(und.pop());all()}
+function redo(){if(!red.length)return;und.push(JSON.stringify(S));restore(red.pop());all()}
+function addPt(x,y,src,acc){snap();const r=S.ref!=null?byId(S.ref):null;
+ if(r){if(S.axis==='h')y=r.y;if(S.axis==='v')x=r.x}
+ const p={id:S.nid++,name:'P'+(S.pts.length+1),x,y,src,acc,t:Date.now(),from:r?r.id:null,sag:0,h:S.poleH};
+ S.pts.push(p);S.ref=p.id;S.adj=null;S.view='raw';sel={k:'p',id:p.id};all();return p}
+/* ---------- GPS recording ---------- */
+let rec=null;
+function askOri(){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}}
+addEventListener('deviceorientation',e=>{if(e.beta!=null)tilt=Math.hypot(e.beta-90*0,e.gamma||0);if(e.beta!=null)tilt=Math.hypot(e.beta>45?e.beta-90:e.beta,e.gamma||0);if(!window.ABS)head=e.webkitCompassHeading??(e.alpha!=null?(360-e.alpha)%360:null)});
+function cancelRec(){if(!rec)return;navigator.geolocation.clearWatch(rec.id);clearInterval(rec.iv);rec=null;$('rb').firstChild.nodeValue='● Record point';$('bar').style.width=0}
+$('rb').onclick=()=>{
+ if(rec){RC=null;return cancelRec()}if(S.src==='walk'&&RC==null)return walkRec();
+ if(!navigator.geolocation)return toast('GPS is not available in this browser.');
+ askOri();const sm=[],T=Math.max(1,S.avgSec)*1000,t0=Date.now();
+ const id=navigator.geolocation.watchPosition(p=>{sm.push(p.coords);st('GPS ±'+p.coords.accuracy.toFixed(1)+' m · '+sm.length+' samples')},e=>{cancelRec();locErr(e)},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ const iv=setInterval(()=>{const f=(Date.now()-t0)/T;$('bar').style.width=Math.min(100,f*100)+'%';
+  if(f>=1){const s=sm.slice();cancelRec();fin(s)}},200);
+ rec={id,iv};$('rb').firstChild.nodeValue='Averaging… tap to cancel'};
+function fin(sm){if(!sm.length)return toast('No GPS fix received. Move to open sky and retry.');
+ let w=0,la=0,lo=0;sm.forEach(c=>{const k=1/Math.max(c.accuracy,1)**2;w+=k;la+=c.latitude*k;lo+=c.longitude*k});la/=w;lo/=w;
+ const acc=Math.max(1/Math.sqrt(w),.5);
+ if(!S.origin)S.origin={lat:la,lon:lo};
+ const o=S.origin,E=(lo-o.lon)*111320*Math.cos(o.lat*Math.PI/180),N=(la-o.lat)*110574,r=S.rot*Math.PI/180;
+ const x=E*Math.cos(r)+N*Math.sin(r),y=-E*Math.sin(r)+N*Math.cos(r);
+ if(RC!=null){recheck(x,y,acc);return}const p=addPt(x,y,'GPS (avg of '+sm.length+')',acc);
+ if(acc>5)toast('Weak GPS (±'+acc.toFixed(1)+' m). Treat this point as approximate.');
+ if(S.pts.length===1)fit()}
+function st(t){$('st').innerHTML=t+(tilt!=null?' · tilt '+tilt.toFixed(0)+'°'+(tilt>4?' <span class=bad>(hold pole upright)</span>':''):'')+(head!=null?' · heading '+head.toFixed(0)+'°':'')}
+function locErr(e){const m={1:'Location is blocked. Tap the lock icon next to the address bar, set Location to Allow, then reload. (Inside the Claude link it is always blocked: use the saved file.)',2:'Location unavailable. Turn on your phone’s Location switch and go outdoors.',3:'Location timed out. Move to open sky and try again.'}[e.code]||('Location error: '+e.message);st('<span class=bad>'+m+'</span>');toast(m.slice(0,70)+'…')}
+function askLoc(auto){if(!navigator.geolocation){st('<span class=bad>This browser has no location feature. Use typed measurements in the Points tab.</span>');return}
+ navigator.geolocation.getCurrentPosition(p=>st('<span class=good>Location allowed ✓</span> GPS ±'+p.coords.accuracy.toFixed(0)+' m'),e=>{if(!auto||e.code!==1)locErr(e);else locErr(e)},{enableHighAccuracy:true,timeout:20000})}
+$('bl').onclick=()=>{askOri();askLoc(false)};
+let RC=null,WK={x:0,y:0,n:0,on:0,last:0,lp:9.8,cal:0};
+addEventListener('deviceorientationabsolute',e=>{if(e.alpha!=null){window.ABS=1;head=(360-e.alpha)%360}});
+function askMotion(){askOri();try{if(DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}}
+function walkOn(){if(WK.on)return;WK.on=1;addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z),t=Date.now();WK.lp+=(m-WK.lp)*.05;
+ if(m-WK.lp>1.6&&t-WK.last>320){WK.last=t;if(head==null&&!WK.cal){st('<span class=bad>No compass heading. Walking mode needs the compass sensor.</span>');return}WK.n++;if(head!=null){const b=(head-S.rot)*Math.PI/180;WK.x+=S.step*Math.sin(b);WK.y+=S.step*Math.cos(b)}if(S.src==='walk'||WK.cal)st('Walking: '+WK.n+' steps · '+fm(Math.hypot(WK.x,WK.y))+' '+S.unit)}})}
+function walkRec(){askMotion();walkOn();
+ if(!S.pts.length){addPt(0,0,'Walk start',.3);WK.x=WK.y=0;WK.n=0;fit();return}
+ if(WK.n===0)return toast('No steps detected yet. Hold the phone flat and walk to the next point first.');
+ const r=byId(S.ref),d=Math.hypot(WK.x,WK.y);addPt(r.x+WK.x,r.y+WK.y,'Walk sensors ('+WK.n+' steps)',.3+.1*d);WK.x=WK.y=0;WK.n=0;fit()}
+function recheck(x,y,acc){const p=byId(RC);RC=null;if(!p)return;const d=Math.hypot(x-p.x,y-p.y);
+ if(confirm(p.name+': the new GPS reading differs by '+fm(d)+' '+S.unit+'.\nOK = replace with the average of both.\nCancel = keep the original.')){snap();p.x=(p.x+x)/2;p.y=(p.y+y)/2;p.acc=Math.max(acc,p.acc||acc)/Math.SQRT2;p.src+=' + recheck';S.adj=null;all()}else toast('Kept original. Difference '+fm(d)+' '+S.unit)}
+if(S.src==='walk')walkOn();
+function fa(A){return(A/(U[S.unit].f**2)).toLocaleString(undefined,{maximumFractionDigits:{mm:0,cm:1,m:2,in:1,ft:1}[S.unit]})+' '+S.unit+'²'}
+function area(adj){const P=S.pts;if(P.length<3)return{A:0,Pm:0};const q=P.map(p=>adj&&p.ax!=null?[p.ax,p.ay]:[p.x,p.y]);let a=0,Pm=0;
+ for(let i=0;i<q.length;i++){const j=(i+1)%q.length;a+=q[i][0]*q[j][1]-q[j][0]*q[i][1];Pm+=Math.hypot(q[j][0]-q[i][0],q[j][1]-q[i][1])}
+ const sg=a>=0?1:-1;let A=Math.abs(a/2);
+ for(let i=1;i<P.length;i++){const s=P[i].sag;if(!s||P[i].from!==P[i-1].id)continue;const c=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]),R=(c*c/4+s*s)/(2*Math.abs(s)),th=2*Math.asin(Math.min(1,c/(2*R)));A+=(s*sg>0?1:-1)*R*R/2*(th-Math.sin(th));Pm+=arc(c,s).L-c}
+ return{A,Pm}}
+/* ---------- canvas ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let dpr=1;
+function rs(){const r=cv.getBoundingClientRect();dpr=devicePixelRatio||1;cw=r.width;ch=r.height;cv.width=cw*dpr;cv.height=ch*dpr;draw()}
+new ResizeObserver(rs).observe(cv);
+const W2S=(x,y,v=V)=>[v.ox+x*v.s,v.oy-y*v.s],S2W=(px,py)=>[(px-V.ox)/V.s,(V.oy-py)/V.s];
+function fit(){const P=S.pts.map(co);if(!P.length){V={s:20,ox:cw/2,oy:ch/2};return draw()}
+ let a=[1e9,1e9,-1e9,-1e9];P.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]});
+ a=[Math.min(a[0],0),Math.min(a[1],0),Math.max(a[2],0),Math.max(a[3],0)];
+ const dx=Math.max(a[2]-a[0],.5),dy=Math.max(a[3]-a[1],.5),s=Math.min((cw-90)/dx,(ch-130)/dy);
+ V={s,ox:cw/2-(a[0]+dx/2)*s,oy:ch/2+(a[1]+dy/2)*s-10};draw()}
+const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<2?1:m<5?2:5)*p};
+function arc(c,s){const R=(c*c/4+s*s)/(2*Math.abs(s)),L=2*R*Math.asin(Math.min(1,c/(2*R)));return{R,L}}
+function segs(){const o=[];S.pts.forEach(p=>{if(p.from!=null){const a=byId(p.from);if(a)o.push({a,b:p,sag:p.sag||0})}});
+ if(S.closed&&S.pts.length>2){const l=S.pts[S.pts.length-1],f=S.pts[0];if(!o.find(s=>s.a===l&&s.b===f))o.push({a:l,b:f,sag:0,cl:1})}return o}
+function draw(c=cx,w=cw,h=ch,v=V,ex=null){
+ const css=getComputedStyle(document.documentElement),g=n=>ex?ex[n]:css.getPropertyValue(n).trim();
+ const k=ex?w/cw:1;c.setTransform(ex?1:dpr,0,0,ex?1:dpr,0,0);c.fillStyle=g('--cv');c.fillRect(0,0,w,h);
+ const X=(x,y)=>W2S(x,y,v);c.font=(12*k)+'px sans-serif';c.lineWidth=k;
+ c.strokeStyle=g('--gr');c.fillStyle=g('--mu');
+ const o=X(0,0);c.beginPath();c.moveTo(0,o[1]);c.lineTo(w,o[1]);c.moveTo(o[0],0);c.lineTo(o[0],h);c.stroke();
+ c.fillText('X',w-14*k,o[1]-4*k);c.fillText('Y',o[0]+4*k,12*k);
+ c.lineWidth=2*k;
+ const pass=adj=>{ADJ=adj;c.lineWidth=2*k;segs().forEach(s=>{const[a,b]=[co(s.a),co(s.b)],A=X(...a),B=X(...b),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1e-9;
+  const nx=dy/L,ny=-dx/L,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,sg=s.sag;
+  const isSel=sel&&sel.k==='s'&&sel.id===s.b.id;
+  c.strokeStyle=isSel?g('--pt'):adj?'#e07b00':g('--ln');c.setLineDash(s.cl?[6*k,5*k]:[]);c.beginPath();c.moveTo(...A);
+  if(sg){const C=X(mx+nx*2*sg,my+ny*2*sg);c.quadraticCurveTo(C[0],C[1],B[0],B[1])}else c.lineTo(...B);c.stroke();c.setLineDash([]);
+  if(S.showD&&!adj){const lab=sg?arc(L,sg).L:L,M=X(mx+nx*sg,my+ny*sg);c.fillStyle=g('--tx');c.fillText(fm(lab)+(sg?' arc':''),M[0]+5*k,M[1]-5*k)}});
+ S.pts.forEach(p=>{const[x,y]=co(p),P=X(x,y),is=sel&&sel.k==='p'&&sel.id===p.id;
+  c.fillStyle=adj?'#e07b00':g('--pt');c.beginPath();c.arc(P[0],P[1],(is?8:5)*k,0,7);c.fill();
+  if(p.id===S.ref){c.strokeStyle=g('--tx');c.lineWidth=k*1.5;c.beginPath();c.arc(P[0],P[1],10*k,0,7);c.stroke()}
+  if(!adj){c.fillStyle=g('--tx');c.font='bold '+(13*k)+'px sans-serif';c.fillText(p.name+(S.showC?' ('+fm(x)+', '+fm(y)+')':''),P[0]+9*k,P[1]-8*k)}});
+ };pass(false);if(S.adj)pass(true);ADJ=false;
+ if(S.adj){c.font=(12*k)+'px sans-serif';c.fillStyle=g('--ln');c.fillText('— raw',12*k,(ex?70:18)*k);c.fillStyle='#e07b00';c.fillText('— adjusted ('+S.adj+')',62*k,(ex?70:18)*k)}
+ if(S.closed&&S.pts.length>2){const r=area(false),n=S.pts.length,m=S.pts.reduce((u,p)=>[u[0]+p.x/n,u[1]+p.y/n],[0,0]),Cn=X(m[0],m[1]);c.fillStyle=g('--tx');c.font='bold '+(14*k)+'px sans-serif';c.textAlign='center';c.fillText('Area '+fa(r.A),Cn[0],Cn[1]);c.textAlign='left'}
+ // scale bar
+ c.font=(12*k)+'px sans-serif';const f=U[S.unit].f,len=nice(110*k/(v.s/f)),px=len*v.s/f,bx=14*k,by=h-16*k-(ex?0:60);
+ c.strokeStyle=g('--tx');c.lineWidth=2*k;c.beginPath();c.moveTo(bx,by-5*k);c.lineTo(bx,by);c.lineTo(bx+px,by);c.lineTo(bx+px,by-5*k);c.stroke();c.fillStyle=g('--tx');c.fillText(len+' '+S.unit,bx,by-9*k);
+ if(S.origin){const nx=w-(ex?50:80)*k,ny=(ex?90:60)*k,r=-S.rot*Math.PI/180;c.save();c.translate(nx,ny);c.rotate(r);c.beginPath();c.moveTo(0,-22*k);c.lineTo(7*k,8*k);c.lineTo(0,3*k);c.lineTo(-7*k,8*k);c.closePath();c.fill();c.restore();c.fillText('N',nx-4*k,ny-28*k)}
+ if(ex){c.font='bold '+(22*k)+'px sans-serif';c.fillText(S.name,16*k,30*k);c.font=(12*k)+'px sans-serif';c.fillStyle=g('--mu');c.fillText('Units: '+S.unit+' · '+(S.adj?'raw + adjusted':'raw')+' · approximate, not for legal/staking use',16*k,48*k)}}
+function hit(px,py){let b=null,bd=16;S.pts.forEach(p=>{const q=W2S(...co(p)),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;b={k:'p',id:p.id}}});if(b)return b;bd=12;
+ segs().forEach(s=>{if(s.cl)return;const A=W2S(...co(s.a)),B=W2S(...co(s.b)),dx=B[0]-A[0],dy=B[1]-A[1],t=Math.max(0,Math.min(1,((px-A[0])*dx+(py-A[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(px-A[0]-t*dx,py-A[1]-t*dy);if(d<bd){bd=d;b={k:'s',id:s.b.id}}});return b}
+const ptr=new Map();let drag=null,moved=false,pd=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.offsetX,e.offsetY]);moved=false;
+ if(ptr.size===2){const[a,b]=[...ptr.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);drag=null}
+ else{const h=hit(e.offsetX,e.offsetY);drag=(h&&h.k==='p'&&sel&&sel.k==='p'&&sel.id===h.id&&S.view==='raw')?{pt:h.id,snap:false}:{pan:1}}};
+cv.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.offsetX,e.offsetY]);
+ const dx=e.offsetX-o[0],dy=e.offsetY-o[1];if(Math.abs(dx)+Math.abs(dy)>1)moved=true;
+ if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoom(d/pd,m[0],m[1]);pd=d}
+ else if(drag&&drag.pt&&moved){const p=byId(drag.pt);if(!drag.snap){snap();drag.snap=true}const w=S2W(e.offsetX,e.offsetY);p.x=w[0];p.y=w[1];p.src='Manual (moved)';draw()}
+ else if(drag&&moved){V.ox+=dx;V.oy+=dy;draw()}};
+cv.onpointerup=e=>{if(!moved&&ptr.size===1){sel=hit(e.offsetX,e.offsetY);draw();info()}if(drag&&drag.snap)all();ptr.delete(e.pointerId);drag=null};
+cv.onpointercancel=e=>ptr.delete(e.pointerId);
+function zoom(f,px,py){const w=S2W(px,py);V.s*=f;V.ox=px-w[0]*V.s;V.oy=py+w[1]*V.s;draw()}
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:.87,e.offsetX,e.offsetY)};
+/* ---------- selection info ---------- */
+function info(){const e=$('info');if(!sel){e.style.display='none';return}e.style.display='block';
+ if(sel.k==='p'){const p=byId(sel.id);if(!p){e.style.display='none';return}const q=p.from!=null?byId(p.from):null,[x,y]=co(p);let t='<b>'+p.name+'</b> · X '+fm(x)+' Y '+fm(y)+' '+S.unit+'<br>'+p.src+(p.acc?' · ±'+fm(p.acc*(1)):'');
+  if(q){const[a,b]=co(q);t+='<br>ΔX '+fm(x-a)+' ΔY '+fm(y-b)+' · dist '+fm(Math.hypot(x-a,y-b))+' · brg '+brg(x-a,y-b).toFixed(1)+'°'}
+  e.innerHTML=t+'<div class="row"><button class="sm" id="i1">Continue from here</button><button class="sm" id="i4">Recheck (GPS)</button><button class="sm" id="i2">Delete</button></div>';
+  $('i1').onclick=()=>{S.ref=p.id;all()};$('i4').onclick=()=>{if(!S.origin||S.origin.lat==null)return toast('Recheck needs a GPS start point (P1 recorded with GPS).');RC=p.id;$('rb').click()};$('i2').onclick=()=>delPt(p.id)}
+ else{const b=byId(sel.id),a=byId(b.from);if(!a||!b){e.style.display='none';return}const[A,B]=[co(a),co(b)],L=Math.hypot(B[0]-A[0],B[1]-A[1]);
+  let t='<b>'+a.name+' → '+b.name+'</b> · length '+fm(L)+' '+S.unit+' · brg '+brg(B[0]-A[0],B[1]-A[1]).toFixed(1)+'°';
+  if(b.sag){const r=arc(L,b.sag);t+='<br>Arc: radius '+fm(r.R)+' · arc length '+fm(r.L)+' · sagitta '+fm(b.sag)}
+  e.innerHTML=t+'<div class="row"><label>Curve bulge (sagitta, ± side)<input id="sg" type="number" step="any" value="'+fm(b.sag||0)+'"></label><button class="sm" id="i3">Set</button></div>';
+  $('i3').onclick=()=>{snap();b.sag=pv($('sg').value)||0;all()}}}
+function delPt(id){snap();const p=byId(id);S.pts.forEach(q=>{if(q.from===id)q.from=p.from});S.pts=S.pts.filter(q=>q.id!==id);if(S.ref===id)S.ref=S.pts.length?S.pts[S.pts.length-1].id:null;if(!S.pts.length)S.origin=null;S.adj=null;S.view='raw';sel=null;all()}
+/* ---------- tables ---------- */
+function ptsTab(){const hasA=S.adj;let h='<tr><th></th><th>ID</th><th>X</th><th>Y</th><th>ΔX</th><th>ΔY</th><th>Dist</th><th>Brg°</th>'+(hasA?'<th>Adj X</th><th>Adj Y</th>':'')+'<th>Source</th><th>±</th><th></th></tr>';
+ S.pts.forEach(p=>{const q=p.from!=null?byId(p.from):null,dx=q?p.x-q.x:0,dy=q?p.y-q.y:0;
+  h+='<tr><td><button class="sm '+(p.id===S.ref?'p':'')+'" data-r="'+p.id+'">●</button></td><td><input class="n" value="'+p.name+'" data-n="'+p.id+'"></td><td><input type="number" step="any" value="'+fm(p.x)+'" data-x="'+p.id+'"></td><td><input type="number" step="any" value="'+fm(p.y)+'" data-y="'+p.id+'"></td><td>'+(q?fm(dx):'–')+'</td><td>'+(q?fm(dy):'–')+'</td><td>'+(q?fm(Math.hypot(dx,dy)):'–')+'</td><td>'+(q?brg(dx,dy).toFixed(1):'–')+'</td>'+(hasA?'<td>'+fm(p.ax)+'</td><td>'+fm(p.ay)+'</td>':'')+'<td>'+p.src+'</td><td>'+(p.acc?fm(p.acc):'')+'</td><td><button class="sm" data-d="'+p.id+'">✕</button></td></tr>'});
+ $('tb').innerHTML=h;
+ $('tb').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.ref=+b.dataset.r;all()});
+ $('tb').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>delPt(+b.dataset.d));
+ $('tb').querySelectorAll('input').forEach(i=>i.onchange=()=>{const d=i.dataset,id=+(d.n||d.x||d.y),p=byId(id);snap();if(d.n)p.name=i.value||p.name;else{const v=pv(i.value);if(isNaN(v))return;d.x?p.x=v:p.y=v;p.src='Manual (edited)';S.adj=null;S.view='raw'}all()})}
+$('ma').onclick=()=>{const x=pv($('mx').value),y=pv($('my').value);if(isNaN(x)||isNaN(y))return toast('Enter both X and Y.');if(!S.pts.length)S.origin=S.origin;addPt(x,y,'Manual',0);fit()};
+$('mc').onclick=()=>{let d=pv($('md').value),b=parseFloat($('mb').value)||0;const r=S.ref!=null?byId(S.ref):{x:0,y:0};if(isNaN(d))return toast('Enter a distance.');
+ if(S.axis==='h')b=90;if(S.axis==='v')b=0;b*=Math.PI/180;addPt(r.x+d*Math.sin(b),r.y+d*Math.cos(b),'Manual',0);fit()};
+/* ---------- traverse ---------- */
+function legs(){const o=[];for(let i=1;i<S.pts.length;i++){const a=S.pts[i-1],b=S.pts[i];o.push({a,b,dx:b.x-a.x,dy:b.y-a.y,L:Math.hypot(b.x-a.x,b.y-a.y)})}return o}
+function trv(){const P=S.pts,l=legs(),T=$('t-trv');
+ if(P.length<3){T.innerHTML='<p class="note">Record at least 3 points. To close a traverse, walk back to the start and record the last point at P1’s location.</p>';return}
+ const sL=l.reduce((s,q)=>s+q.L,0),ex=P[P.length-1].x-P[0].x,ey=P[P.length-1].y-P[0].y,lin=Math.hypot(ex,ey),sx=l.reduce((s,q)=>s+q.dx,0),sy=l.reduce((s,q)=>s+q.dy,0);
+ const mac=Math.max(...P.map(p=>p.acc||0));
+ let h='<h3>Closure of '+P[0].name+' → '+P[P.length-1].name+'</h3><table><tr><td style="text-align:left">Total traverse length</td><td>'+fm(sL)+' '+S.unit+'</td></tr><tr><td style="text-align:left">Total ΔX / ΔY</td><td>'+fm(sx)+' / '+fm(sy)+'</td></tr><tr><td style="text-align:left">Closing error X / Y</td><td>'+fm(ex)+' / '+fm(ey)+'</td></tr><tr><td style="text-align:left">Linear closure error</td><td>'+fm(lin)+' '+S.unit+'</td></tr><tr><td style="text-align:left">Closure ratio</td><td>'+(lin>1e-9?'1 : '+Math.round(sL/lin).toLocaleString():'perfect')+'</td></tr></table>';
+ const ar=area(false),aa=S.adj?area(true):null,td='<td style="text-align:left">';h+='<h3>Area</h3><table><tr>'+td+'Area (raw points)</td><td><b>'+fa(ar.A)+'</b></td></tr>'+(aa?'<tr>'+td+'Area (adjusted)</td><td><b>'+fa(aa.A)+'</b></td></tr>':'')+'<tr>'+td+'Perimeter</td><td>'+fm(ar.Pm)+' '+S.unit+'</td></tr><tr>'+td+'Same area in</td><td>'+(ar.A/10000).toFixed(4)+' ha · '+(ar.A/4046.856).toFixed(4)+' acres</td></tr>'+(mac?'<tr>'+td+'Rough uncertainty</td><td>±'+fa(ar.Pm*mac)+'</td></tr>':'')+'</table><p class="note">Area is for the polygon P1 → last point, in recorded order, including any curve bulges. Points must not cross each other.</p>';
+ if(mac&&lin<mac)h+='<p class="warn">Closing error is smaller than the GPS uncertainty (±'+fm(mac)+' '+S.unit+'). A tight ratio here is luck, not proof of accuracy.</p>';
+ h+='<div class="row"><label>Method<select id="mt"><option value="bowditch">Bowditch (compass rule)</option><option value="transit">Transit rule</option></select></label><button class="p" id="ad" style="align-self:end">Adjust loop (one click)</button><button id="un2" style="align-self:end">Remove adjustment</button></div><p class="note">Least-squares is not offered: single-loop point data has no independent angle observations to weight. Raw coordinates are never overwritten; adjusted values are stored separately.</p>';
+ if(S.adj){h+='<h3>Raw vs adjusted ('+S.adj+')</h3><div class="w"><table><tr><th>Leg</th><th>Raw ΔX</th><th>Raw ΔY</th><th>Corr X</th><th>Corr Y</th><th>Adj ΔX</th><th>Adj ΔY</th><th>Adj dist</th></tr>';
+  l.forEach(q=>{const ax=q.b.ax-q.a.ax,ay=q.b.ay-q.a.ay;h+='<tr><td>'+q.a.name+'→'+q.b.name+'</td><td>'+fm(q.dx)+'</td><td>'+fm(q.dy)+'</td><td>'+fm(ax-q.dx)+'</td><td>'+fm(ay-q.dy)+'</td><td>'+fm(ax)+'</td><td>'+fm(ay)+'</td><td>'+fm(Math.hypot(ax,ay))+'</td></tr>'});h+='</table></div>'}
+ T.innerHTML=h;$('mt').value=S.method;$('mt').onchange=e=>S.method=e.target.value;
+ $('ad').onclick=()=>{snap();const m=S.method,sA=l.reduce((s,q)=>s+Math.abs(q.dx),0)||1,sB=l.reduce((s,q)=>s+Math.abs(q.dy),0)||1;let x=P[0].x,y=P[0].y;P[0].ax=x;P[0].ay=y;
+  l.forEach(q=>{const cx2=-ex*(m==='bowditch'?q.L/sL:Math.abs(q.dx)/sA),cy=-ey*(m==='bowditch'?q.L/sL:Math.abs(q.dy)/sB);x+=q.dx+cx2;y+=q.dy+cy;q.b.ax=x;q.b.ay=y});
+  S.adj=m==='bowditch'?'Bowditch':'Transit';all();toast('Adjusted. Plan shows raw (blue) and adjusted (orange).')};
+ $('un2').onclick=()=>{snap();S.adj=null;S.view='raw';P.forEach(p=>{delete p.ax;delete p.ay});all()}}
+/* ---------- setup ---------- */
+function setup(){const T=$('t-set');
+ T.innerHTML='<div class="row"><label>Phone height above ground ('+S.unit+')<input id="ph" type="number" step="any" value="'+fm(S.poleH)+'"></label><label>GPS averaging (s)<input id="as" type="number" min="1" max="120" value="'+S.avgSec+'"></label></div>'+
+ '<div class="row"><label>Position source<select id="sr"><option value="gps">GPS (satellites)</option><option value="walk">Walking sensors (steps + compass)</option></select></label><label>Step length ('+S.unit+')<input id="sl" type="number" step="any" value="'+fm(S.step)+'"></label><button id="cal" style="align-self:end">'+(WK.cal?'Finish calibration':'Calibrate step length')+'</button></div><p class="note">Walking mode counts your steps and reads the compass. Hold the phone flat, walk normally, and calibrate once over a distance you measured with a tape. Expect roughly 5–10% error; metal and power lines disturb the compass. Select a point and tap Recheck to compare it against GPS.</p>'+
+ '<div class="row"><label>Measure along<select id="ax"><option value="free">Free (X and Y)</option><option value="h">Horizontal axis only</option><option value="v">Vertical axis only</option></select></label><label>Plan orientation (bearing shown upward, °)<input id="ro" type="number" step="any" value="'+S.rot+'"></label></div>'+
+ '<div class="row"><label><span><input type="checkbox" id="sd" '+(S.showD?'checked':'')+'> Distance labels</span></label><label><span><input type="checkbox" id="sc" '+(S.showC?'checked':'')+'> Coordinate labels</span></label></div>'+
+ '<div class="row"><button id="np">New project</button><button id="ex">Export image (PNG)</button><button id="ej">Export image (JPG)</button></div><h3>Saved projects</h3><div id="pl"></div>'+
+ '<h3>How measurements are made</h3><p class="note">Points come from GPS only, averaged over the chosen time. Raw GPS typically wanders 3–10 m, so short sides of a few metres will be dominated by noise; this tool suits large sites, rough layouts and manual entry. Accelerometer/gyro dead-reckoning is too unreliable to use for position, so they are used only to show tilt and heading. Pole height is stored with each point; keep the pole upright (tilt is displayed) so the phone sits over the ground point. Sources are labelled GPS, Manual or adjusted.</p><p class="warn">Preliminary measurements only. Not for legal boundaries, construction staking or high-precision work.</p>';
+ $('ax').value=S.axis;
+ $('ph').onchange=e=>{S.poleH=pv(e.target.value)||S.poleH;sv()};$('as').onchange=e=>{S.avgSec=Math.max(1,+e.target.value||10);sv()};
+ $('ax').onchange=e=>{S.axis=e.target.value;sv()};$('sr').value=S.src;$('sr').onchange=e=>{S.src=e.target.value;askMotion();if(S.src==='walk')walkOn();WK.x=WK.y=0;WK.n=0;sv();toast(S.src==='walk'?'Walking mode: Record point now uses steps + compass.':'GPS mode.')};
+ $('sl').onchange=e=>{S.step=pv(e.target.value)||S.step;sv()};
+ $('cal').onclick=()=>{askMotion();if(!WK.cal){walkOn();WK.n=0;WK.x=WK.y=0;WK.cal=1;setup();toast('Walk a known distance, then tap Finish calibration.')}else{WK.cal=0;const d=parseFloat(prompt('Real distance you walked ('+S.unit+')'));if(d>0&&WK.n>2){S.step=d*U[S.unit].f/WK.n;sv();toast('Step length set to '+fm(S.step)+' '+S.unit)}else toast('Not enough steps counted.');WK.n=0;WK.x=WK.y=0;setup()}};$('ro').onchange=e=>{S.rot=+e.target.value||0;sv();draw()};
+ $('sd').onchange=e=>{S.showD=e.target.checked;sv();draw()};$('sc').onchange=e=>{S.showC=e.target.checked;sv();draw()};
+ $('np').onclick=()=>{const n=prompt('New project name','Site '+((Object.keys(lsGet(K)||{}).length)+1));if(!n)return;save();und=[];red=[];S=def();S.name=n;sel=null;save();all();fit()};
+ $('ex').onclick=()=>exp('image/png');$('ej').onclick=()=>exp('image/jpeg');
+ const L=lsGet(K)||{};$('pl').innerHTML=Object.keys(L).map(n=>'<div class="row"><b style="flex:1">'+n.replace(/</g,'&lt;')+' <span class="note">('+L[n].pts.length+' pts)</span></b><button class="sm" data-o="'+encodeURIComponent(n)+'">Open</button><button class="sm" data-x="'+encodeURIComponent(n)+'">Delete</button></div>').join('')||'<p class="note">None yet.</p>';
+ $('pl').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{save();S=Object.assign(def(),(lsGet(K)||{})[decodeURIComponent(b.dataset.o)]);und=[];red=[];sel=null;lsSet(CK,S.name);all();fit()});
+ $('pl').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const n=decodeURIComponent(b.dataset.x);if(!confirm('Delete project "'+n+'"?'))return;const a=lsGet(K)||{};delete a[n];lsSet(K,a);if(n===S.name){S=def();S.name='Site 1'}all()})}
+function sv(){save();st('Saved')}
+function exp(type){const w=1600,h=1200,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ const P=S.pts.map(co);let a=[0,0,0,0];P.forEach(([px,py])=>{a=[Math.min(a[0],px),Math.min(a[1],py),Math.max(a[2],px),Math.max(a[3],py)]});
+ const dx=Math.max(a[2]-a[0],.5),dy=Math.max(a[3]-a[1],.5),s=Math.min((w-240)/dx,(h-300)/dy),v={s,ox:w/2-(a[0]+dx/2)*s,oy:h/2+(a[1]+dy/2)*s+30};
+ const ex={'--cv':'#ffffff','--gr':'#d9ded9','--mu':'#5d6a63','--ln':'#17324d','--pt':'#c2410c','--tx':'#17211d'};
+ draw(x,w,h,v,ex);const u=c.toDataURL(type,.85);$('oi').src=u;$('ov').style.display='flex'}
+$('oc').onclick=()=>$('ov').style.display='none';
+/* ---------- wiring ---------- */
+function all(){$('pn').value=S.name;$('un').value=S.unit;$('bc').style.background=S.closed?'var(--ac)':'';
+ ptsTab();trv();setup();draw();info();save()}
+Object.keys(U).forEach(u=>$('un').add(new Option(u,u)));
+$('un').onchange=e=>{S.unit=e.target.value;all()};
+$('pn').onchange=e=>{const n=e.target.value.trim()||S.name,a=lsGet(K)||{};delete a[S.name];lsSet(K,a);S.name=n;all()};
+$('bf').onclick=fit;$('bu').onclick=undo;$('br').onclick=redo;$('be').onclick=()=>exp('image/png');
+$('bc').onclick=()=>{if(S.pts.length<3)return toast('Need 3+ points to close.');snap();S.closed=!S.closed;all()};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('t-'+b.dataset.t).classList.add('on');if(b.dataset.t==='plan')rs();$('rec').style.display=b.dataset.t==='set'?'none':'flex'});
+try{const n=lsGet(CK),a=lsGet(K);if(n&&a&&a[n])S=Object.assign(def(),a[n])}catch(e){}
+all();setTimeout(()=>{rs();fit()},50);st('Ready. Stand at the start point and tap Record point.');askLoc(true);
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script></body></html>
